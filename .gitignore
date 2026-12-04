@@ -1,0 +1,7 @@
+# reference photos contain licence plates / people — never push (see README)
+photo/
+# local screenshots, test pages and scratch backups
+preview/
+glb-test.html
+_*.html
+*.backup-*.html
