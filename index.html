@@ -1080,7 +1080,8 @@ function render(){
   const ms=dFit/zoom*0.011;meG.children.forEach(o=>{if(o.userData.px)o.scale.setScalar(ms);});routeG.children.forEach(o=>{if(o.userData.px)o.scale.setScalar(ms);});
   status();scaleBar();
   $('#north').style.transform=`rotate(${(-GEO.rot*180/Math.PI+yaw*180/Math.PI).toFixed(1)}deg)`;
-  {const G_=window.__glbm;if(G_&&G_.holder){const pro=!G_.on||!!focusB;world.visible=pro;G_.holder.visible=!pro;}}   // v3: Blender model, procedural map for floor views
+  {const G_=window.__glbm;if(G_&&G_.holder){world.visible=!G_.on;G_.holder.visible=G_.on;      // v3.1: the Blender model stays on while zooming;
+    const fn=focusB?focusB.n:-1;if(G_.hid!==fn){G_.hid=fn;Object.keys(G_.byB).forEach(k=>G_.byB[k].forEach(m=>m.visible=+k!==fn));}}}   // only the building whose floors you are looking at is hidden (its floor plan shows instead)
   ren3.render(scene,cam);placeLabels();
 }
 function status(){
@@ -1272,6 +1273,7 @@ fromHash();
       m.material=new T.MeshLambertMaterial({color:mt.color.clone().convertLinearToSRGB(),side:T.DoubleSide,map:mt.map||null});
       if(mt.map)mt.map.encoding=T.LinearEncoding;
       m.castShadow=/^bld_/.test((m.parent&&m.parent.name)||'')||/^bld_/.test(m.name||'');m.receiveShadow=true;mt.dispose();});
+    G_.byB={};g.scene.traverse(m=>{if(!m.isMesh)return;const nm=((m.parent&&m.parent.name)||'')+' '+(m.name||'');const mm=/bld_B(\d\d)_/.exec(nm);if(mm)(G_.byB[+mm[1]]=G_.byB[+mm[1]]||[]).push(m);});G_.hid=null;
     holder.add(g.scene);scene.add(holder);G_.holder=holder;bt.disabled=false;label();req();
   },undefined,e=>{bt.textContent='โหลดโมเดลละเอียดไม่ได้ · ใช้โหมดเรียบ';G_.on=false;console.warn(e);});
   bt.onclick=()=>{G_.on=!G_.on;localStorage.setItem('srb-map-mode',G_.on?'detail':'simple');label();req();};
