@@ -1,6 +1,8 @@
 <meta charset="utf-8">
 <title>แผนที่สารพัดช่างสระบุรี</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c231f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
 <style>
 /* Layout: full-screen 3D campus model (camera tilts toward top-down as you zoom in); search on top, status/actions card at the bottom */
@@ -17,7 +19,7 @@
   --paper:#16222b;--bldg:#252a27;--hot:#25335a;--ink:#e3e8e2;--muted:#97a299;--accent:#88a5ff;--accent-ink:#0c1220;
   --glass:rgba(22,27,24,.9);--line:rgba(227,232,226,.14);--shadow:rgba(0,0,0,.45);color-scheme:dark}
 [hidden]{display:none!important}
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -130,6 +132,12 @@ button.lb{pointer-events:auto;border:0}
   .s1{font-size:14px}
   .toast{bottom:calc(var(--sheet-h,200px) + 70px)}
   .floors{top:auto;bottom:calc(var(--sheet-h,200px) + 70px);transform:none}
+}
+@media (max-height:520px) and (min-width:641px){
+  .brand{padding:5px 10px}.brand .eyebrow,.brand small{display:none}.brand h1{font-size:16px}
+  .search input{height:38px}
+  .status{padding:6px 10px;gap:4px 10px}.s2{display:none}.chips-h{display:none}.chip{height:34px}.chip img{width:26px;height:26px}
+  .zoomctl{flex-direction:row}.zoomctl button{width:38px;height:38px}
 }
 /* room view */
 #room{position:fixed;inset:0;z-index:20;background:#1a1c1b;color:#f2f3ef}
@@ -1110,7 +1118,7 @@ const PAN=(()=>{let x0=0,x1=CW,z0=0,z1=CH;ENTRANCE.approach.concat([ENTRANCE.roa
 function clampT(){tx=Math.max(PAN.x0,Math.min(PAN.x1,tx));tz=Math.max(PAN.z0,Math.min(PAN.z1,tz));}
 function setView(cx,cy,z){tx=cx;tz=cy;zoom=z;render();}
 function req(){if(!pend)pend=requestAnimationFrame(()=>{pend=0;render();});}
-const homeC=()=>({x:CW/2,y:CH/2+(vw<=640?4:10)});
+const homeC=()=>({x:CW/2,y:CH/2+(vw<=640?70:10)});   /* phones: aim a bit south so the campus sits above the bottom sheet */
 function home(){const c=homeC();yawTo(0);flyTo(c.x,c.y,1,700);}
 function zoomAt(sx,sy,f){const nz=Math.max(0.7,Math.min(ZMAX,zoom*f));if(nz===zoom)return;const a=toPlane(sx,sy,lookY);zoom=nz;applyCam();const b=toPlane(sx,sy,lookY);if(a&&b){tx+=a.x-b.x;tz+=a.y-b.y;}req();}
 function flyTo(cx,cy,zT,dur,done){
