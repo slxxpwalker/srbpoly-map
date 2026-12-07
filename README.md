@@ -25,8 +25,17 @@
 |---|---|---|---|
 | v1 | `v1.0` | `versions/v1-2d/` | แผนที่ 2 มิติแบบแรก |
 | v2 | `v2.0` | `versions/v2-3d/` | แผนที่ 3 มิติแบบเรียบ สร้างด้วยโค้ดในหน้าเว็บ + ห้อง SRB Grand Hall |
-| v3 | `v3.0` | `index.html` | ใช้โมเดลละเอียดจาก Blender เป็นค่าเริ่มต้น (ปุ่มมุมซ้ายล่างสลับเป็นโหมดเรียบได้) ผังตึกตามแปลนของพี่เม่น ถนนขึ้นทางหลวง 362 · 7-Eleven · ลานโต๊ะจีน 40 โต๊ะ + เวที 8 ม. |
+| v3 | `v3.0` `v3.1` | `versions/v3-blender/` | ใช้โมเดลละเอียดจาก Blender เป็นค่าเริ่มต้น (ปุ่มมุมซ้ายล่างสลับเป็นโหมดเรียบได้) ผังตึกตามแปลน ถนนขึ้นทางหลวง 362 · 7-Eleven · ลานโต๊ะจีน 40 โต๊ะ + เวที 8 ม. |
+| v3.2 | `v3.2` | `index.html` | เมนูสถานที่ไฮไลต์ 4 แห่ง วาร์ปเข้าไปดูข้างใน (Grand Hall · ลานกิจกรรมอาคาร 3 · สนามในโดม · ลานโต๊ะจีน) · ภาพดาวเทียมรอบวิทยาลัย · ต้นไม้ · รถ · ช่องจอดและถนนตามจริง · ลานโต๊ะจีนย้ายตามภาพ Google Earth · หน้าเครดิต `credits.html` · ใช้โมเดล Blender อย่างเดียว (เอาปุ่มสลับโหมดออก) |
 
 - โมเดลละเอียดสร้างจาก `nongc-ui/workspace/srbpoly3d/build_campus.py` (Blender) แล้ว export เป็น `models/srbpoly_campus.glb`
 - ห้อง Grand Hall: `models/grandhall.glb` จาก `srbpoly3d/grandhall/build_grandhall.py`
-- โหมดละเอียดใช้แค่ภาพภายนอก การแตะเลือกอาคาร ป้ายชื่อ การนำทาง และภาพตัดชั้น/ห้อง ยังใช้โมเดลแบบเรียบที่ซ่อนอยู่ด้านล่าง
+- โมเดล Blender ใช้แค่ภาพภายนอก การแตะเลือกอาคาร ป้ายชื่อ การนำทาง และภาพตัดชั้น/ห้อง ยังใช้โมเดลแบบเรียบที่ซ่อนอยู่ด้านล่าง (และเป็นตัวสำรองถ้าโหลดโมเดลไม่ได้)
+- `rooms.html` หน้าหมุนดู 4 สถานที่แบบแยก · `credits.html` ผู้จัดทำ อาจารย์ที่ปรึกษา และเครดิตทั้งหมด
+
+
+## เครดิตโมเดลจากภายนอก
+- **Toyota GR Supra** โดย [thelightning](https://sketchfab.com/3d-models/toyota-gr-supra-9231f2d5e71a43dd87603dc0b339d99d) (Sketchfab) · สัญญาอนุญาต [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · ดัดแปลง: ตัดภายในรถออก ลดจำนวนโพลีกอน เปลี่ยนเป็นสีเรียบ แล้วรวมเข้ากับ `models/srbpoly_campus.glb` (จอดที่ลานจอดหน้าอาคาร 3 และหน้าโรงช่างยนต์)
+- **BMW M3 Coupe (E30) 1986** โดย [Lexyc16](https://sketchfab.com/3d-models/bmw-m3-coupe-e30-1986-8fa21fe97a6042a2a09e0b09fd546b91) (Sketchfab) · สัญญาอนุญาต [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (ห้ามใช้เชิงพาณิชย์) · ดัดแปลง: ตัดภายในรถออก ลดจำนวนโพลีกอน เปลี่ยนเป็นสีเรียบ แล้วรวมเข้ากับ `models/srbpoly_campus.glb` (จอดหน้าประตูม้วนโรงช่างยนต์ B04)
+- **ภาพพื้นนอกรั้ว** © Google (Google Earth) · ใช้ประกอบโปรเจกต์ในรายวิชาเท่านั้น จะลบออกหลังส่งงาน · ตั้งค่า `GE_GROUND = False` ใน build_campus.py เพื่อกลับไปใช้พื้นเรียบ
+- **Trees Low Poly** โดย [Igor_K.](https://sketchfab.com/3d-models/trees-low-poly-1d2dcca2ccb1496c85b7cc5789a2a261) (Sketchfab) · สัญญาอนุญาต [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · ใช้ 2 แบบ วางตามพุ่มไม้ที่หาได้จากภาพดาวเทียม (`models/trees.glb` + `models/trees.json`)

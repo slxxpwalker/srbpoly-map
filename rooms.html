@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ห้อง/ลาน 3 มิติ · วิทยาลัยสารพัดช่างสระบุรี</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+  html,body{margin:0;height:100%;background:#1b1d20;overflow:hidden;font-family:"IBM Plex Sans Thai",sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #bar{position:fixed;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+       background:#1d2733e6;padding:6px;border-radius:14px;box-shadow:0 4px 18px #0006;max-width:96vw;z-index:2}
+  #bar button,#tools button{font:600 14px inherit;font-family:inherit;color:#dfe6ee;background:transparent;border:0;border-radius:10px;padding:8px 12px;cursor:pointer}
+  #bar button.on{background:#8aa8ff;color:#10151c}
+  #tools{position:fixed;left:16px;bottom:16px;display:flex;gap:6px;background:#1d2733e6;padding:6px;border-radius:12px;z-index:2}
+  #tools button.on{background:#ffffff22}
+  #info{position:fixed;right:16px;bottom:16px;max-width:min(420px,60vw);background:#1d2733e6;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;z-index:2}
+  #info b{font-size:15px}
+  #load{position:fixed;inset:0;display:grid;place-items:center;font-size:15px;color:#cfd8e3;pointer-events:none;z-index:1}
+</style>
+<div id="bar"></div>
+<div id="tools"><button id="mOrbit" class="on">หมุนรอบ</button><button id="mEye">ยืนมองรอบตัว</button><button id="mReset">รีเซ็ตมุม</button></div>
+<div id="info"></div>
+<div id="load">กำลังโหลด…</div>
+<canvas id="cv"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const T=THREE,$=s=>document.querySelector(s);
+/* campus model coordinates: Blender local px (a,b) + height → glTF (same transform as build_campus.py) */
+const S=0.2044,TH=11.96*Math.PI/180;
+const g=(a,b,z)=>{const lx=(a-90)*S,ly=-(b-250)*S,bx=lx*Math.cos(-TH)-ly*Math.sin(-TH),by=lx*Math.sin(-TH)+ly*Math.cos(-TH);return [bx,z,-by];};
+const SPACES=[
+ {id:'grandhall',name:'SRB Grand Hall',glb:'models/grandhall.glb?v=20261207r',
+  info:'ห้องประชุมใหญ่ อาคาร 3 ชั้น 4 · 120 ที่นั่ง (A1–J12) · เวที + จอ',
+  view:{cam:[0,17,15],tgt:[0,1,-1]},eye:{cam:[0,2.36,0.15],tgt:[0,2.2,-6]},cut:/^GH_(ceil|downlight|ac|acgrill|ring|leg)$/},
+ {id:'banquet',name:'ลานโต๊ะจีน',glb:'models/srbpoly_campus.glb?v=20261207r',
+  info:'ลานจัดเลี้ยงข้าง 7-Eleven · โต๊ะจีน 40 โต๊ะ (400 ที่) · เวที 8 ม. หันหลังให้ 7-Eleven',
+  view:{cam:g(760,-610,16),tgt:g(860,-560,0.5)},eye:{cam:g(788.79,-593.41,1.6),tgt:g(925.19,-528.24,2.5)}},
+ {id:'adminhall',name:'ลานกิจกรรม อาคาร 3',glb:'models/srbpoly_campus.glb?v=20261207r',
+  info:'ใต้ถุนโล่ง อาคารอเนกประสงค์ 3 · พื้นกระเบื้องขาวคาดดำ · เวทีเตี้ย จอ กรอบรูปทอง · ฝั่งตะวันออกเป็นทางเข้าอาคาร',
+  view:{cam:g(300,250,14),tgt:g(350,130,1.5)},eye:{cam:g(352.25,188.66,2.5),tgt:g(347.36,65.11,2.4)}},
+ {id:'dome',name:'สนามกีฬาในโดม',glb:'models/srbpoly_campus.glb?v=20261207r',
+  info:'ลานโดมระหว่างอาคาร 1 กับอาคาร 2 · สนามฟุตซอลกลาง สนามบาสสองฝั่ง · ระเบียงทางเดินรอบลาน',
+  view:{cam:g(25,160,6),tgt:g(114,137,2)},eye:{cam:g(114,137,1.7),tgt:g(20,137,2.5)}}
+];
+const cv=$('#cv'),ren=new T.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.0;
+const scene=new T.Scene();scene.background=new T.Color(0xcfe3f1);
+scene.add(new T.HemisphereLight(0xffffff,0x8a8576,0.9));
+const sun=new T.DirectionalLight(0xfff2dc,1.1);sun.position.set(60,120,40);scene.add(sun);scene.add(new T.AmbientLight(0xffffff,0.25));
+const cam=new T.PerspectiveCamera(60,1,0.05,3000);
+const ctl=new T.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=0.08;ctl.screenSpacePanning=true;
+const cache={};let cur=null,mode='orbit',holder=new T.Group();scene.add(holder);
+function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+addEventListener('resize',size);size();
+function load(url){if(cache[url])return Promise.resolve(cache[url]);
+  return new Promise((ok,bad)=>new T.GLTFLoader().load(url,gl=>{gl.scene.traverse(o=>{if(o.isMesh&&o.material){o.material.side=T.DoubleSide;}});cache[url]=gl.scene;ok(gl.scene);},undefined,bad));}
+function cutaway(){const re=cur&&cur.cut,on=mode!=='eye';holder.traverse(o=>{if(!o.isMesh)return;const n=(o.parent&&o.parent.name&&o.parent.type!=='Scene'?o.parent.name:o.name)||'';o.visible=!(re&&on&&(re.test(n)||re.test(o.name)));});}
+function place(p){cam.position.set(...p.cam);cutaway();
+  if(mode==='eye'){const t=new T.Vector3(...p.tgt).sub(cam.position).normalize().multiplyScalar(0.05).add(cam.position);ctl.target.copy(t);
+    ctl.minDistance=0.01;ctl.maxDistance=0.06;ctl.enablePan=false;ctl.rotateSpeed=-0.35;cam.fov=72;}
+  else{ctl.target.set(...p.tgt);ctl.minDistance=1;ctl.maxDistance=400;ctl.enablePan=true;ctl.rotateSpeed=0.8;cam.fov=55;}
+  cam.updateProjectionMatrix();ctl.update();}
+async function show(sp){cur=sp;location.hash=sp.id;
+  document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.id===sp.id));
+  $('#info').innerHTML=`<b>${sp.name}</b><br>${sp.info}<br><span style="opacity:.7">ลากเพื่อหมุน · ล้อเมาส์/สองนิ้วเพื่อซูม · คลิกขวา/สามนิ้วเพื่อเลื่อน</span>`;
+  $('#load').style.display='grid';$('#load').textContent='กำลังโหลด '+sp.name+'…';
+  try{const m=await load(sp.glb);holder.clear();holder.add(m);$('#load').style.display='none';}
+  catch(e){$('#load').textContent='โหลดไม่ได้: '+sp.glb+' (ต้องเปิดผ่านเว็บเซิร์ฟเวอร์)';console.error(e);return;}
+  place(mode==='eye'?sp.eye:sp.view);}
+SPACES.forEach(sp=>{const b=document.createElement('button');b.textContent=sp.name;b.dataset.id=sp.id;b.onclick=()=>show(sp);$('#bar').appendChild(b);});
+$('#mOrbit').onclick=()=>{mode='orbit';$('#mOrbit').classList.add('on');$('#mEye').classList.remove('on');place(cur.view);};
+$('#mEye').onclick=()=>{mode='eye';$('#mEye').classList.add('on');$('#mOrbit').classList.remove('on');place(cur.eye);};
+$('#mReset').onclick=()=>place(mode==='eye'?cur.eye:cur.view);
+(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
+if(new URLSearchParams(location.search).has('embed'))document.getElementById('bar').style.top='56px';   // room for the overlay's back button
+show(SPACES.find(s=>'#'+s.id===location.hash)||SPACES[0]);
+})();
+</script>
