@@ -56,7 +56,7 @@ button.lb{pointer-events:auto;border:0}
 .results span{font-size:12px;color:var(--muted)}
 .results .empty{padding:10px;font-size:13px;color:var(--muted)}
 .bottom{position:absolute;left:0;right:0;bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:12px;pointer-events:none}
-.status{justify-self:center;pointer-events:auto;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 14px 10px 12px;min-width:0;width:min(520px,100%);box-sizing:border-box;box-shadow:0 6px 24px var(--shadow)}
+.status{justify-self:center;pointer-events:auto;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 14px 10px 12px;min-width:0;width:min(640px,100%);box-sizing:border-box;box-shadow:0 6px 24px var(--shadow)}
 .ring{flex:none;position:relative;width:38px;height:38px}
 .ring svg{width:38px;height:38px;transform:rotate(-90deg)}
 .ring .bg{fill:none;stroke:var(--line);stroke-width:3.5}
@@ -88,43 +88,48 @@ button.lb{pointer-events:auto;border:0}
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bldg);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;width:max-content;max-width:min(420px,calc(100% - 32px));box-shadow:0 8px 24px var(--shadow);pointer-events:none}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:15px;background:var(--paper)}
 @media (max-width:640px){
-  .bottom{grid-template-columns:auto 1fr;grid-template-areas:"st st" "sc zm"}
-  .status{grid-area:st;justify-self:stretch;width:auto}
-  .scale{grid-area:sc}.zoomctl{grid-area:zm;justify-self:end;flex-direction:row}
   .search{width:100%}
   .brand small{display:none}
-  .toast{bottom:calc(230px + env(safe-area-inset-bottom,0px))}
-  .floors{top:auto;bottom:calc(260px + env(safe-area-inset-bottom,0px));transform:none}
 }
 
-/* ---- v3.2: highlight places menu (navigate / open the 3D room viewer) ---- */
-#spots{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:var(--spots-top,104px);width:300px;max-height:calc(100% - var(--spots-top,104px) - 190px);
-  display:flex;flex-direction:column;pointer-events:auto;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 18px var(--shadow);overflow:hidden;z-index:5}
-#spots .sh{display:flex;align-items:center;gap:8px;padding:10px 12px;border:0;background:none;text-align:left;width:100%}
-#spots .sh b{font-family:var(--display);font-size:14px}
-#spots .sh span{font-size:11px;color:var(--muted);margin-left:auto}
-#spots .sh svg{width:16px;height:16px;transition:transform .2s;flex:none}
-#spots.closed .sh svg{transform:rotate(-90deg)}
-#spots .list{overflow:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:8px}
-#spots.closed .list{display:none}
-.spot{display:grid;grid-template-columns:92px 1fr;gap:8px 10px;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
-.spot img{width:92px;height:52px;object-fit:cover;border-radius:8px;grid-row:span 2;cursor:pointer}
-.spot .t{min-width:0}
-.spot .t b{display:block;font-size:13px;line-height:1.25}
-.spot .t small{display:block;font-size:11px;color:var(--muted);line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spot .bt{display:flex;gap:6px}
-.spot .bt button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:9px;padding:5px 6px;font-size:12px;font-weight:600;background:rgba(255,255,255,.08)}
-.spot .bt button.v{background:var(--accent);border-color:transparent;color:#fff}
-.spot .bt svg{width:14px;height:14px;flex:none}
-#spotFab{display:none}
+/* ---- v3.2b: places chips + mobile bottom sheet + loading screen (พี่เม่น 2026-12-07: friendlier on phones) ---- */
+.status .grab{display:none}
+.chips{grid-column:1/-1;order:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -2px 0;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:7px;height:40px;padding:0 12px 0 4px;border-radius:999px;border:1px solid var(--line);background:var(--bldg);font-size:13px;font-weight:600;white-space:nowrap}
+.chip img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}
+.chip:hover,.chip.on{border-color:var(--accent);color:var(--accent)}
+.chip .cube{width:16px;height:16px;flex:none;color:var(--accent)}
+.chips-h{grid-column:1/-1;order:5;display:flex;align-items:center;gap:6px;font-family:var(--display);font-weight:600;font-size:12.5px;color:var(--ink);margin-top:2px}
+.chips-h .cube{width:15px;height:15px;color:var(--accent)} .chips-h small{font-weight:500;color:var(--muted);font-size:11.5px}
+.acts .go{background:#1c231f;color:#fff;border-color:#1c231f;font-weight:600}
+.ring{order:1}.stext{order:2}.acts{order:4}
+#loader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 30%,#2b3a30 0%,#141a16 70%);color:#f2f3ef;transition:opacity .5s}
+#loader.done{opacity:0;pointer-events:none}
+#loader .lcard{width:min(320px,82vw);text-align:center}
+#loader .eyebrow{color:#9fd3a8}
+#loader h2{margin:6px 0 18px;font-family:var(--display);font-size:22px;font-weight:700}
+#loader .lbar{height:6px;border-radius:999px;background:#ffffff1f;overflow:hidden}
+#loader .lbar i{display:block;height:100%;width:0;border-radius:999px;background:#9fd3a8;transition:width .2s}
+#loader small{display:block;margin-top:10px;font-size:12.5px;color:#c9d2cb;font-variant-numeric:tabular-nums}
 @media (max-width:640px){
-  #spots{top:176px;bottom:auto;width:calc(100% - 32px);max-height:calc(100% - 360px)}
-  #spots.closed{display:none}
-  #spotFab{display:flex;position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:128px;white-space:nowrap;z-index:5;pointer-events:auto;align-items:center;gap:6px;
-    border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px;background:var(--glass);backdrop-filter:blur(10px);box-shadow:0 4px 18px var(--shadow)}
-  #spotFab.hide{display:none}
-  #spotFab svg{width:16px;height:16px;flex:none}
+  .bottom{padding:0;gap:8px;grid-template-columns:1fr auto;grid-template-areas:"sc zm" "st st"}
+  .scale{grid-area:sc;margin-left:12px;align-self:end}
+  .zoomctl{grid-area:zm;margin-right:12px;flex-direction:row;justify-self:end}
+  .zoomctl button{width:44px;height:44px}
+  .status{grid-area:st;justify-self:stretch;width:auto;border-radius:22px 22px 0 0;border-bottom:0;gap:8px 12px;
+          padding:4px 14px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px var(--shadow)}
+  .status .grab{display:block;grid-column:1/-1;order:0;justify-self:center;width:56px;height:20px;border:0;background:none;padding:0;position:relative;touch-action:none}
+  .status .grab::after{content:"";position:absolute;left:12px;right:12px;top:8px;height:5px;border-radius:9px;background:var(--line)}
+  .status .search{grid-column:1/-1;order:0;width:100%}
+  .status .search input{box-shadow:none}
+  .status .results{position:static;margin-top:6px;max-height:38vh;box-shadow:none}
+  .chips-h{order:3}.chips{order:3;display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  .chip{justify-content:flex-start;min-width:0}.chip span{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}
+  .status.min .chips,.status.min .chips-h,.status.min .s2{display:none}
+  .s1{font-size:14px}
+  .toast{bottom:calc(var(--sheet-h,200px) + 70px)}
+  .floors{top:auto;bottom:calc(var(--sheet-h,200px) + 70px);transform:none}
 }
 /* room view */
 #room{position:fixed;inset:0;z-index:20;background:#1a1c1b;color:#f2f3ef}
@@ -151,6 +156,7 @@ button.lb{pointer-events:auto;border:0}
 @media (prefers-reduced-motion:reduce){.warpring{display:none}}
 </style>
 
+<div id="loader" role="status" aria-live="polite"><div class="lcard"><span class="eyebrow">แผนที่ 3 มิติ</span><h2>วิทยาลัยสารพัดช่างสระบุรี</h2><div class="lbar"><i id="lfill"></i></div><small id="ltext">กำลังเตรียมแผนที่…</small></div></div>
 <div id="app">
   <canvas id="cv3" aria-label="แบบจำลอง 3 มิติของวิทยาลัยสารพัดช่างสระบุรี"></canvas>
   <div id="labels" data-lvl="0"></div>
@@ -198,6 +204,9 @@ button.lb{pointer-events:auto;border:0}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
+<script>/* models are meshopt + WebP compressed (srbpoly3d/tools_node/compress.sh) */
+window.mkGL=()=>{const l=new THREE.GLTFLoader();if(window.MeshoptDecoder)l.setMeshoptDecoder(MeshoptDecoder);return l;};</script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -587,7 +596,7 @@ const GLBC={};
    rows [x,y,z,rotY,scaleXZ,scaleY,kind] in the campus glTF frame. One InstancedMesh per tree part = a few draw calls. */
 let TREES_P=null;
 function addTrees(root){if(!T.GLTFLoader||root.userData.trees)return;root.userData.trees=1;
-  TREES_P=TREES_P||Promise.all([new Promise((ok,bad)=>new T.GLTFLoader().load('models/trees.glb?v=20261207b',ok,undefined,bad)),fetch('models/trees.json?v=20261207g').then(r=>r.json())]);
+  TREES_P=TREES_P||Promise.all([new Promise((ok,bad)=>mkGL().load('models/trees.glb?v=20261207c',ok,undefined,bad)),fetch('models/trees.json?v=20261207g').then(r=>r.json())]);
   TREES_P.then(([gl,rows])=>{const o=new T.Object3D(),grp=new T.Group();grp.name='trees';
     ['TreeA','TreeB'].forEach(k=>{const src=gl.scene.getObjectByName(k);if(!src)return;const list=rows.filter(r=>r[6]===k);if(!list.length)return;
       src.updateMatrixWorld(true);
@@ -608,7 +617,7 @@ function glbRoom(g,url,eye,look,o={}){
   if(GLBC[url]&&GLBC[url].scene){w.add(GLBC[url].scene);return;}
   if(!T.GLTFLoader){toast('โหลดโมเดลห้องไม่ได้');return;}
   toast('กำลังโหลดโมเดล 3 มิติ…',true);
-  (GLBC[url]=GLBC[url]||{p:new Promise((ok,bad)=>new T.GLTFLoader().load(url,ok,undefined,bad))}).p.then(gl=>{
+  (GLBC[url]=GLBC[url]||{p:new Promise((ok,bad)=>mkGL().load(url,ok,undefined,bad))}).p.then(gl=>{
     const sc=GLBC[url].scene||gl.scene;
     if(!GLBC[url].scene){const toS=c=>c.clone().convertLinearToSRGB();
       sc.traverse(m=>{if(!m.isMesh)return;const a=m.material;
@@ -623,11 +632,11 @@ function glbRoom(g,url,eye,look,o={}){
 const CS=0.2044,CTH=11.96*Math.PI/180;   // campus GLB: Blender local px (a,b) + height → glTF (same transform as build_campus.py)
 const cg=(a,b,z)=>{const lx=(a-90)*CS,ly=-(b-250)*CS,bx=lx*Math.cos(-CTH)-ly*Math.sin(-CTH),by=lx*Math.sin(-CTH)+ly*Math.cos(-CTH);return [bx,z,-by];};
 TYPES.adminhall='ลานกิจกรรม · โถงชั้นล่าง';DIM.adminhall=[24,22,4.2];
-BUILD.adminhall=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261207r',cg(352.25,188.66,2.5),cg(347.36,65.11,2.4),{sky:1,ud:{near:0.15,far:1500,size:'ใต้ถุนโล่ง · พื้นกระเบื้องขาวคาดดำ · เวทีเตี้ย · จอ'}});   /* same campus model as the map (build_campus.py HALL_EYE) */
+BUILD.adminhall=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261207s',cg(352.25,188.66,2.5),cg(347.36,65.11,2.4),{sky:1,ud:{near:0.15,far:1500,size:'ใต้ถุนโล่ง · พื้นกระเบื้องขาวคาดดำ · เวทีเตี้ย · จอ'}});   /* same campus model as the map (build_campus.py HALL_EYE) */
 TYPES.dome='สนามกีฬาในร่ม';DIM.dome=[40,30,10];
-BUILD.dome=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261207r',cg(114,137,1.7),cg(20,137,2.5),{sky:1,ud:{near:0.15,far:1500,size:'ฟุตซอลกลาง · บาสสองฝั่ง · ระเบียงรอบลาน'}});
+BUILD.dome=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261207s',cg(114,137,1.7),cg(20,137,2.5),{sky:1,ud:{near:0.15,far:1500,size:'ฟุตซอลกลาง · บาสสองฝั่ง · ระเบียงรอบลาน'}});
 TYPES.banquet='ลานจัดเลี้ยงกลางแจ้ง';DIM.banquet=[60,40,0];
-BUILD.banquet=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261207r',cg(788.79,-593.41,1.6),cg(925.19,-528.24,2.5),{sky:1,ud:{near:0.15,far:1500,size:'โต๊ะจีน 40 โต๊ะ (400 ที่) · เวที 8 ม. หันหลังให้ 7-Eleven'}});
+BUILD.banquet=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261207s',cg(788.79,-593.41,1.6),cg(925.19,-528.24,2.5),{sky:1,ud:{near:0.15,far:1500,size:'โต๊ะจีน 40 โต๊ะ (400 ที่) · เวที 8 ม. หันหลังให้ 7-Eleven'}});
 TYPES.hall='ห้องประชุมใหญ่';DIM.hall=[18,20,6.5];TYPES.conf='ห้องประชุม';DIM.conf=[15,10,3.2];
 /* SRB Grand Hall: the Blender model (nongc-ui/workspace/srbpoly3d/grandhall/build_grandhall.py → models/grandhall.glb)
    replaces the hand-built room once it has loaded; the procedural room below stays as the instant preview / offline fallback.
@@ -636,7 +645,7 @@ BUILD.hall=function(g,W,D,H,rm){
   const pre=new T.Group();g.add(pre);BUILD.hallProc(pre,W,D,H,rm);
   g.userData.camPos=[0,0.76+1.6,0.15];
   if(!T.GLTFLoader)return;
-  new T.GLTFLoader().load('models/grandhall.glb?v=20261207r',gl=>{
+  mkGL().load('models/grandhall.glb?v=20261207s',gl=>{
     if(Room.scene!==g.parent)return;                       // user already left / moved to another room
     const toS=c=>c.clone().convertLinearToSRGB();
     gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
@@ -645,7 +654,7 @@ BUILD.hall=function(g,W,D,H,rm){
         o.material=e?new T.MeshBasicMaterial({color:toS(m.emissive)}):new T.MeshLambertMaterial({color:toS(m.color),side:T.DoubleSide});}
       m.dispose();});
     pre.visible=false;g.add(gl.scene);
-  },undefined,e=>console.warn('grandhall.glb?v=20261207r',e));
+  },undefined,e=>console.warn('grandhall.glb?v=20261207s',e));
 };
 BUILD.hallProc=function(g,W,D,H,rm){   // SRB Grand Hall — seating plan poster (2026-12-04): rows A–J, seats 1–6 | centre aisle | 7–12
   shell(g,W,D,H,{floor:'#4b4e54',line:'#44474d',wall:0xead8b6,ceil:0xf1ece3,tile:0.5,skirt:0x2a2a2a,lights:false});
@@ -721,8 +730,8 @@ const cv3=$('#cv3'),app=$('#app'),LB=$('#labels');
 let ren3=null;
 if(hasT){try{ren3=new T.WebGLRenderer({canvas:cv3,antialias:true,logarithmicDepthBuffer:true});}catch(e){ren3=null;}}
 if(!ren3){$('#nogl').hidden=false;return;}
-ren3.setPixelRatio(Math.min(devicePixelRatio,2));
-ren3.shadowMap.enabled=true;ren3.shadowMap.type=T.PCFSoftShadowMap;
+ren3.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=640?1.5:2));
+ren3.shadowMap.enabled=innerWidth>640;ren3.shadowMap.type=T.PCFSoftShadowMap;
 const SKY=0xcfe6f3,scene=new T.Scene();scene.background=new T.Color(SKY);
 const FOV=35,cam=new T.PerspectiveCamera(FOV,1,1,8000),TAN=Math.tan(FOV*Math.PI/360);
 scene.add(new T.HemisphereLight(0xeaf2ff,0x7d806c,0.56));
@@ -1353,44 +1362,50 @@ fromHash();
   const cr=re/den,ci=im/den,sc=Math.hypot(cr,ci),phi=Math.atan2(ci,cr);
   const fit=q=>({x:cr*(q.x-ms.x)-ci*(q.z-ms.z)+md.x,y:ci*(q.x-ms.x)+cr*(q.z-ms.z)+md.y});
   const holder=new T.Group();holder.scale.setScalar(sc);holder.rotation.y=-phi;const o=fit({x:0,z:0});holder.position.set(o.x,0,o.y);
-  new T.GLTFLoader().load('models/srbpoly_campus.glb?v=20261207r',g=>{
+  const LD=document.getElementById('loader'),lf=document.getElementById('lfill'),lt=document.getElementById('ltext');
+  const ldDone=()=>{if(LD){LD.classList.add('done');setTimeout(()=>LD.remove(),600);}};setTimeout(ldDone,25000);
+  mkGL().load('models/srbpoly_campus.glb?v=20261207s',g=>{ldDone();
     g.scene.traverse(m=>{if(!m.isMesh)return;const mt=m.material;
       m.material=new T.MeshLambertMaterial({color:mt.color.clone().convertLinearToSRGB(),side:T.DoubleSide,map:mt.map||null});
       if(mt.map)mt.map.encoding=T.LinearEncoding;
       m.castShadow=/^bld_/.test((m.parent&&m.parent.name)||'')||/^bld_/.test(m.name||'');m.receiveShadow=true;mt.dispose();});
     G_.byB={};g.scene.traverse(m=>{if(!m.isMesh)return;const nm=((m.parent&&m.parent.name)||'')+' '+(m.name||'');const mm=/bld_B(\d\d)_/.exec(nm);if(mm)(G_.byB[+mm[1]]=G_.byB[+mm[1]]||[]).push(m);});G_.hid=null;
     holder.add(g.scene);scene.add(holder);G_.holder=holder;addTrees(g.scene);bt.disabled=false;label();req();
-  },undefined,e=>{bt.textContent='โหลดโมเดลละเอียดไม่ได้ · ใช้โหมดเรียบ';G_.on=false;console.warn(e);});
+  },x=>{const mb=(x.loaded/1048576).toFixed(1);if(x.lengthComputable&&x.total){const p=Math.round(x.loaded/x.total*100);lf.style.width=p+'%';lt.textContent=`กำลังโหลดแบบจำลอง 3 มิติ… ${p}% (${mb} MB)`;}else{lf.style.width=Math.min(95,x.loaded/33000)+'%';lt.textContent=`กำลังโหลดแบบจำลอง 3 มิติ… ${mb} MB`;}},e=>{ldDone();bt.textContent='โหลดโมเดลละเอียดไม่ได้ · ใช้โหมดเรียบ';G_.on=false;console.warn(e);});
   bt.onclick=()=>{G_.on=!G_.on;localStorage.setItem('srb-map-mode',G_.on?'detail':'simple');label();req();};
 })();
 
-/* ===== v3.2: highlight places — navigate on the map, or fly in and warp into the 3D room (same as zooming all the way in) ===== */
+/* ===== v3.2b: highlight places as chips in the bottom card; on phones the card is a bottom sheet holding search too ===== */
 (function(){
-  const ICN={pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
-    cube:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg>',
-    chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>'};
+  const CUBE='<svg class="cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg>';
   const SP=[
-    {id:'grandhall',name:'SRB Grand Hall',sub:'ห้องประชุมใหญ่ · อาคาร 3 ชั้น 4 · 120 ที่นั่ง',to:()=>B.find(x=>x.n===12),rm:()=>ROOMS.find(r=>r.type==='hall')},
-    {id:'adminhall',name:'ลานกิจกรรม อาคาร 3',sub:'โถงชั้นล่าง · เวที + จอ · พื้นที่อเนกประสงค์',to:()=>PO.find(p=>p.id==='adminhall'),rm:()=>ROOMS.find(r=>r.name==='ลานกิจกรรม')},
-    {id:'dome',name:'สนามกีฬาในโดม',sub:'ฟุตซอล · บาสเกตบอล · ระหว่างอาคาร 1–2',to:()=>PO.find(p=>p.id==='dome'),rm:()=>SPOT_RM.dome},
-    {id:'banquet',name:'ลานโต๊ะจีน',sub:'โต๊ะจีน 40 โต๊ะ · เวที 8 ม. · ข้าง 7-Eleven',to:()=>PO.find(p=>p.id==='banquet'),rm:()=>SPOT_RM.banquet}];
-  const box=document.createElement('section');box.id='spots';box.setAttribute('aria-label','สถานที่ไฮไลต์');
-  box.innerHTML=`<button class="sh" aria-expanded="true">${ICN.chev}<b>สถานที่ไฮไลต์ · ดู 3 มิติ</b><span>${SP.length} แห่ง</span></button><div class="list"></div>`;
-  const list=box.querySelector('.list');
-  SP.forEach(s=>{const d=document.createElement('div');d.className='spot';
-    d.innerHTML=`<img src="models/thumbs/${s.id}.jpg" alt="" loading="lazy"><div class="t"><b>${s.name}</b><small>${s.sub}</small></div>
-      <div class="bt"><button data-a="nav" title="นำทางไป ${s.name}">${ICN.pin}นำทาง</button><button class="v" data-a="v3d" title="วาร์ปเข้าไปดูข้างใน">${ICN.cube}เข้าไปดู</button></div>`;
-    const go=()=>{const r=s.rm();if(!r||Room.on)return;if(innerWidth<=640)toggle(false);select(null);enterRoom(r);};
-    d.querySelector('img').onclick=go;d.querySelector('[data-a="v3d"]').onclick=go;
-    d.querySelector('[data-a="nav"]').onclick=()=>{const t=s.to();if(!t)return;select(t,true);if(me)setMe(me,meAcc,false);else locate();if(innerWidth<=640)toggle(false);};
-    list.appendChild(d);});
-  $('#app').appendChild(box);
-  const fab=document.createElement('button');fab.id='spotFab';fab.innerHTML=`${ICN.cube}ห้อง 3D`;$('#app').appendChild(fab);
-  function toggle(on){box.classList.toggle('closed',!on);box.querySelector('.sh').setAttribute('aria-expanded',on);fab.classList.toggle('hide',on);}
-  box.querySelector('.sh').onclick=()=>toggle(box.classList.contains('closed'));fab.onclick=()=>toggle(true);
-  if(innerWidth<=640)toggle(false);
-  const place=()=>{const br=document.querySelector('.brand');if(br)box.style.setProperty('--spots-top',(br.getBoundingClientRect().bottom+10)+'px');};
-  place();addEventListener('resize',place);
+    {id:'grandhall',short:'Grand Hall',to:()=>B.find(x=>x.n===12),rm:()=>ROOMS.find(r=>r.type==='hall')},
+    {id:'adminhall',short:'ลานกิจกรรม',to:()=>PO.find(p=>p.id==='adminhall'),rm:()=>ROOMS.find(r=>r.name==='ลานกิจกรรม')},
+    {id:'dome',short:'สนามในโดม',to:()=>PO.find(p=>p.id==='dome'),rm:()=>SPOT_RM.dome},
+    {id:'banquet',short:'ลานโต๊ะจีน',to:()=>PO.find(p=>p.id==='banquet'),rm:()=>SPOT_RM.banquet}];
+  const st=document.querySelector('.status'),search=document.querySelector('.search'),top=document.querySelector('.top');
+  const grab=document.createElement('button');grab.className='grab';grab.setAttribute('aria-label','ย่อหรือขยายแผง');st.prepend(grab);
+  /* พี่เม่น 2026-12-07: the chips warp straight into the room (the card keeps the place selected for "นำทาง" afterwards) */
+  const head=document.createElement('div');head.className='chips-h';head.innerHTML=`${CUBE}เข้าไปดูห้อง 3 มิติ <small>แตะเพื่อวาร์ปเข้าไป</small>`;st.appendChild(head);
+  const chips=document.createElement('div');chips.className='chips';chips.setAttribute('aria-label','เข้าไปดูห้อง 3 มิติ');
+  SP.forEach(s=>{const b=document.createElement('button');b.className='chip';b.innerHTML=`<img src="models/thumbs/${s.id}.jpg" alt=""><span>${s.short}</span>${CUBE}`;
+    b.onclick=()=>{const t=s.to(),r=s.rm();if(!r||Room.on||Room.busy)return;chips.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));
+      if(t){select(t,false);addGo(s);}enterRoom(r);};chips.appendChild(b);});
+  st.appendChild(chips);
+  function addGo(s){const a=$('#acts');if(a.hidden)return;let g=a.querySelector('.go');
+    if(!g){g=document.createElement('button');g.className='go';a.insertBefore(g,a.children[1]||null);}
+    g.textContent='เข้าไปดูข้างใน';g.onclick=e=>{e.stopPropagation();const r=s.rm();if(!r||Room.on)return;chips.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));select(null);enterRoom(r);};}
+  const mq=matchMedia('(max-width:640px)');
+  function layout(){if(mq.matches){if(search.parentNode!==st)st.insertBefore(search,grab.nextSibling);}else if(search.parentNode!==top)top.appendChild(search);sheetH();}
+  function sheet(min){st.classList.toggle('min',!!min);sheetH();}
+  function sheetH(){document.documentElement.style.setProperty('--sheet-h',(mq.matches?st.getBoundingClientRect().height:0)+'px');}
+  grab.onclick=()=>sheet(!st.classList.contains('min'));
+  let y0=null;grab.addEventListener('pointerdown',e=>{y0=e.clientY;grab.setPointerCapture(e.pointerId);});
+  grab.addEventListener('pointerup',e=>{if(y0===null)return;const dy=e.clientY-y0;y0=null;if(Math.abs(dy)>24)sheet(dy>0);});
+  (mq.addEventListener?mq.addEventListener('change',layout):mq.addListener(layout));addEventListener('resize',sheetH);
+  if(window.ResizeObserver)new ResizeObserver(sheetH).observe(st);
+  $('#q').addEventListener('focus',()=>sheet(false));
+  layout();
 })();
 try{document.fonts&&document.fonts.load('600 40px "IBM Plex Sans Thai"').then(req);}catch(e){}
 })();

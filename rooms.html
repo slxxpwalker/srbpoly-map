@@ -23,6 +23,7 @@
 <canvas id="cv"></canvas>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 (function(){
@@ -31,16 +32,16 @@ const T=THREE,$=s=>document.querySelector(s);
 const S=0.2044,TH=11.96*Math.PI/180;
 const g=(a,b,z)=>{const lx=(a-90)*S,ly=-(b-250)*S,bx=lx*Math.cos(-TH)-ly*Math.sin(-TH),by=lx*Math.sin(-TH)+ly*Math.cos(-TH);return [bx,z,-by];};
 const SPACES=[
- {id:'grandhall',name:'SRB Grand Hall',glb:'models/grandhall.glb?v=20261207r',
+ {id:'grandhall',name:'SRB Grand Hall',glb:'models/grandhall.glb?v=20261207s',
   info:'ห้องประชุมใหญ่ อาคาร 3 ชั้น 4 · 120 ที่นั่ง (A1–J12) · เวที + จอ',
   view:{cam:[0,17,15],tgt:[0,1,-1]},eye:{cam:[0,2.36,0.15],tgt:[0,2.2,-6]},cut:/^GH_(ceil|downlight|ac|acgrill|ring|leg)$/},
- {id:'banquet',name:'ลานโต๊ะจีน',glb:'models/srbpoly_campus.glb?v=20261207r',
+ {id:'banquet',name:'ลานโต๊ะจีน',glb:'models/srbpoly_campus.glb?v=20261207s',
   info:'ลานจัดเลี้ยงข้าง 7-Eleven · โต๊ะจีน 40 โต๊ะ (400 ที่) · เวที 8 ม. หันหลังให้ 7-Eleven',
   view:{cam:g(760,-610,16),tgt:g(860,-560,0.5)},eye:{cam:g(788.79,-593.41,1.6),tgt:g(925.19,-528.24,2.5)}},
- {id:'adminhall',name:'ลานกิจกรรม อาคาร 3',glb:'models/srbpoly_campus.glb?v=20261207r',
+ {id:'adminhall',name:'ลานกิจกรรม อาคาร 3',glb:'models/srbpoly_campus.glb?v=20261207s',
   info:'ใต้ถุนโล่ง อาคารอเนกประสงค์ 3 · พื้นกระเบื้องขาวคาดดำ · เวทีเตี้ย จอ กรอบรูปทอง · ฝั่งตะวันออกเป็นทางเข้าอาคาร',
   view:{cam:g(300,250,14),tgt:g(350,130,1.5)},eye:{cam:g(352.25,188.66,2.5),tgt:g(347.36,65.11,2.4)}},
- {id:'dome',name:'สนามกีฬาในโดม',glb:'models/srbpoly_campus.glb?v=20261207r',
+ {id:'dome',name:'สนามกีฬาในโดม',glb:'models/srbpoly_campus.glb?v=20261207s',
   info:'ลานโดมระหว่างอาคาร 1 กับอาคาร 2 · สนามฟุตซอลกลาง สนามบาสสองฝั่ง · ระเบียงทางเดินรอบลาน',
   view:{cam:g(25,160,6),tgt:g(114,137,2)},eye:{cam:g(114,137,1.7),tgt:g(20,137,2.5)}}
 ];
@@ -55,7 +56,7 @@ const cache={};let cur=null,mode='orbit',holder=new T.Group();scene.add(holder);
 function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
 addEventListener('resize',size);size();
 function load(url){if(cache[url])return Promise.resolve(cache[url]);
-  return new Promise((ok,bad)=>new T.GLTFLoader().load(url,gl=>{gl.scene.traverse(o=>{if(o.isMesh&&o.material){o.material.side=T.DoubleSide;}});cache[url]=gl.scene;ok(gl.scene);},undefined,bad));}
+  return new Promise((ok,bad)=>(()=>{const l=new T.GLTFLoader();if(window.MeshoptDecoder)l.setMeshoptDecoder(MeshoptDecoder);return l;})().load(url,gl=>{gl.scene.traverse(o=>{if(o.isMesh&&o.material){o.material.side=T.DoubleSide;}});cache[url]=gl.scene;ok(gl.scene);},undefined,bad));}
 function cutaway(){const re=cur&&cur.cut,on=mode!=='eye';holder.traverse(o=>{if(!o.isMesh)return;const n=(o.parent&&o.parent.name&&o.parent.type!=='Scene'?o.parent.name:o.name)||'';o.visible=!(re&&on&&(re.test(n)||re.test(o.name)));});}
 function place(p){cam.position.set(...p.cam);cutaway();
   if(mode==='eye'){const t=new T.Vector3(...p.tgt).sub(cam.position).normalize().multiplyScalar(0.05).add(cam.position);ctl.target.copy(t);
