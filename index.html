@@ -48,6 +48,7 @@ button.lb{pointer-events:auto;border:0}
 .eyebrow{font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .brand h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(17px,3.2vw,23px);text-wrap:balance}
 .brand small{font-size:12px;color:var(--muted)}
+.brand .credit{color:inherit}
 .search{position:relative;pointer-events:auto;width:min(360px,100%)}
 .search input{width:100%;box-sizing:border-box;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:0 14px 0 38px;font-size:15px;box-shadow:0 4px 18px var(--shadow)}
 .search svg{z-index:1;position:absolute;left:12px;top:13px;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
@@ -91,7 +92,8 @@ button.lb{pointer-events:auto;border:0}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:15px;background:var(--paper)}
 @media (max-width:640px){
   .search{width:100%}
-  .brand small{display:none}
+  .brand small{display:block;margin-top:3px}.brand .bsub{display:none}
+  .brand .credit{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bldg);color:var(--ink);text-decoration:none;font-size:12px;font-weight:600}
 }
 
 /* ---- v3.2b: places chips + mobile bottom sheet + loading screen (พี่เม่น 2026-12-07: friendlier on phones) ---- */
@@ -134,7 +136,7 @@ button.lb{pointer-events:auto;border:0}
   .floors{top:auto;bottom:calc(var(--sheet-h,200px) + 70px);transform:none}
 }
 @media (max-height:520px) and (min-width:641px){
-  .brand{padding:5px 10px}.brand .eyebrow,.brand small{display:none}.brand h1{font-size:16px}
+  .brand{padding:5px 10px}.brand .eyebrow,.brand .bsub{display:none}.brand h1{font-size:16px}
   .search input{height:38px}
   .status{padding:6px 10px;gap:4px 10px}.s2{display:none}.chips-h{display:none}.chip{height:34px}.chip img{width:26px;height:26px}
   .zoomctl{flex-direction:row}.zoomctl button{width:38px;height:38px}
@@ -169,7 +171,7 @@ button.lb{pointer-events:auto;border:0}
   <canvas id="cv3" aria-label="แบบจำลอง 3 มิติของวิทยาลัยสารพัดช่างสระบุรี"></canvas>
   <div id="labels" data-lvl="0"></div>
   <header class="top">
-    <div class="brand"><span class="eyebrow">ต้นแบบแผนที่ 3 มิติ</span><h1>วิทยาลัยสารพัดช่างสระบุรี</h1><small>สร้างจากผัง Google Maps และภาพถ่ายในวิทยาลัย · <a href="credits.html" style="color:inherit">เครดิต</a></small></div>
+    <div class="brand"><span class="eyebrow">ต้นแบบแผนที่ 3 มิติ</span><h1>วิทยาลัยสารพัดช่างสระบุรี</h1><small><span class="bsub">สร้างจากผัง Google Maps และภาพถ่ายในวิทยาลัย · </span><a class="credit" href="credits.html">เครดิต</a></small></div>
     <div class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" placeholder="ค้นหาอาคาร ห้อง หรือหน่วยงาน" autocomplete="off" aria-label="ค้นหา">
@@ -302,7 +304,7 @@ const POIS=[
  {id:'coop',name:'ร้านค้าสวัสดิการ',px:[756.7,684.2]},
  {id:'carcare',name:'SRB Car Care',px:[1121.8,693.1]},
  {id:'adminhall',name:'ลานกิจกรรม อาคาร 3',px:[1091.4,424.5]},
- {id:'banquet',name:'ลานโต๊ะจีน · 40 โต๊ะ',px:[1725.9,-155.8]},
+ {id:'banquet',name:'ลานโต๊ะจีน · 48 โต๊ะ',px:[1725.9,-155.8]},
  {id:'stage',name:'เวทีการแสดง (8 ม.)',px:[1794.6,-103.0]},
  {id:'seven',name:'7-Eleven สาขา the yard saraburi',px:[1904.7,-13.2]},
 ];
@@ -602,20 +604,29 @@ cv.addEventListener('wheel',e=>{e.preventDefault();Room.fovT=Math.max(35,Room.fo
 const GLBC={};
 /* trees (models/trees.glb, "Trees Low Poly" by Igor_K., CC BY 4.0) placed from the satellite crowns: models/trees.json
    rows [x,y,z,rotY,scaleXZ,scaleY,kind] in the campus glTF frame. One InstancedMesh per tree part = a few draw calls. */
-let TREES_P=null;
+/* instanced props: trees (Igor_K., CC BY 4.0) and the hall's audience chairs — one GLB with the source meshes + a JSON of
+   rows [x,y,z,rotY,scaleXZ,scaleY,kind] in the campus glTF frame each; one InstancedMesh per mesh part = a few draw calls */
+const PROPS=[{glb:'models/trees.glb?v=20261207c',json:'models/trees.json?v=20261207g',kinds:['TreeA','TreeB']},
+             {glb:'models/chair.glb?v=20261210a',json:'models/chairs.json?v=20261210a',kinds:['Chair']},
+             {glb:'models/banquet.glb?v=20261212a',json:'models/banquet.json?v=20261212a',kinds:['BanquetTable','Buffet']},
+             {glb:'models/flowers.glb?v=20261212a',json:'models/flowers.json?v=20261212a',kinds:['F1','F2','F3','F4','F5','F6','F7','F8']}];
+let PROPS_P=null;
 function addTrees(root){if(!T.GLTFLoader||root.userData.trees)return;root.userData.trees=1;
-  TREES_P=TREES_P||Promise.all([new Promise((ok,bad)=>mkGL().load('models/trees.glb?v=20261207c',ok,undefined,bad)),fetch('models/trees.json?v=20261207g').then(r=>r.json())]);
-  TREES_P.then(([gl,rows])=>{const o=new T.Object3D(),grp=new T.Group();grp.name='trees';
-    ['TreeA','TreeB'].forEach(k=>{const src=gl.scene.getObjectByName(k);if(!src)return;const list=rows.filter(r=>r[6]===k);if(!list.length)return;
+  PROPS_P=PROPS_P||Promise.all(PROPS.map(pr=>Promise.all([loadGL(pr.glb),fetch(pr.json).then(r=>r.json())]).then(([gl,rows])=>({gl,rows,kinds:pr.kinds})).catch(e=>{console.warn('props',pr.glb,e);return null;})));
+  PROPS_P.then(packs=>{const grp=new T.Group();grp.name='props';
+    packs.filter(Boolean).forEach(({gl,rows,kinds})=>instPack(gl,rows,kinds,grp));
+    root.add(grp);try{req();}catch(e){}try{Room.ren&&Room.scene&&Room.ren.render(Room.scene,Room.cam);}catch(e){}
+  });}
+const GLP={};function loadGL(url){return GLP[url]||(GLP[url]=new Promise((ok,bad)=>mkGL().load(url,ok,undefined,bad)));}
+function instPack(gl,rows,kinds,grp){const o=new T.Object3D();
+    kinds.forEach(k=>{const src=gl.scene.getObjectByName(k);if(!src)return;const list=rows.filter(r=>r[6]===k);if(!list.length)return;
       src.updateMatrixWorld(true);
       src.traverse(m=>{if(!m.isMesh)return;const mt=m.material,leaf=!!(mt.alphaTest||mt.transparent||/leaf/i.test(mt.name));
         if(mt.map)mt.map.encoding=T.LinearEncoding;
         const mat=new T.MeshLambertMaterial({map:mt.map||null,color:mt.color.clone().convertLinearToSRGB().multiplyScalar(leaf?1.3:1.1),side:T.DoubleSide,alphaTest:leaf?0.5:0,transparent:false});
         const im=new T.InstancedMesh(m.geometry,mat,list.length);
         list.forEach((r,i)=>{o.position.set(r[0],r[1],r[2]);o.rotation.set(0,r[3],0);o.scale.set(r[4],r[5],r[4]);o.updateMatrix();im.setMatrixAt(i,o.matrix.clone().multiply(m.matrixWorld));});
-        im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;grp.add(im);});});
-    root.add(grp);try{req();}catch(e){}try{Room.ren&&Room.scene&&Room.ren.render(Room.scene,Room.cam);}catch(e){}
-  }).catch(e=>console.warn('trees',e));}
+        im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;grp.add(im);});});}
 function glbRoom(g,url,eye,look,o={}){
   const dx=look[0]-eye[0],dz=look[2]-eye[2],th=Math.atan2(dx,-dz),w=new T.Group();
   w.rotation.y=th;w.position.set(-(eye[0]*Math.cos(th)+eye[2]*Math.sin(th)),0,-(-eye[0]*Math.sin(th)+eye[2]*Math.cos(th)));g.add(w);
@@ -640,11 +651,11 @@ function glbRoom(g,url,eye,look,o={}){
 const CS=0.2044,CTH=11.96*Math.PI/180;   // campus GLB: Blender local px (a,b) + height → glTF (same transform as build_campus.py)
 const cg=(a,b,z)=>{const lx=(a-90)*CS,ly=-(b-250)*CS,bx=lx*Math.cos(-CTH)-ly*Math.sin(-CTH),by=lx*Math.sin(-CTH)+ly*Math.cos(-CTH);return [bx,z,-by];};
 TYPES.adminhall='ลานกิจกรรม · โถงชั้นล่าง';DIM.adminhall=[24,22,4.2];
-BUILD.adminhall=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261207s',cg(352.25,188.66,2.5),cg(347.36,65.11,2.4),{sky:1,ud:{near:0.15,far:1500,size:'ใต้ถุนโล่ง · พื้นกระเบื้องขาวคาดดำ · เวทีเตี้ย · จอ'}});   /* same campus model as the map (build_campus.py HALL_EYE) */
+BUILD.adminhall=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261212d',cg(347.36,188.66,2.5),cg(347.36,65.11,2.4),{sky:1,ud:{near:0.15,far:1500,size:'พิธีวันครู · เก้าอี้ VIP สีทอง · เก้าอี้ไม้ขาว · พรมแดง'}});   /* same campus model as the map (build_campus.py HALL_EYE) */
 TYPES.dome='สนามกีฬาในร่ม';DIM.dome=[40,30,10];
-BUILD.dome=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261207s',cg(114,137,1.7),cg(20,137,2.5),{sky:1,ud:{near:0.15,far:1500,size:'ฟุตซอลกลาง · บาสสองฝั่ง · ระเบียงรอบลาน'}});
+BUILD.dome=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261212d',cg(112,172,1.7),cg(112,86,3.2),{sky:1,ud:{near:0.15,far:1500,size:'งานกีฬา · เวทีหน้าอาคาร 2 · ฟุตซอลกลาง บาสสองฝั่ง'}});
 TYPES.banquet='ลานจัดเลี้ยงกลางแจ้ง';DIM.banquet=[60,40,0];
-BUILD.banquet=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261207s',cg(788.79,-593.41,1.6),cg(925.19,-528.24,2.5),{sky:1,ud:{near:0.15,far:1500,size:'โต๊ะจีน 40 โต๊ะ (400 ที่) · เวที 8 ม. หันหลังให้ 7-Eleven'}});
+BUILD.banquet=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261212d',cg(722.2,-625.3,2.3),cg(925.19,-528.24,2.5),{sky:1,ud:{near:0.15,far:1500,size:"งาน Teacher's Night Out · โต๊ะจีน 48 โต๊ะ + โต๊ะยาว VIP · ฟลอร์เต้นรำ · เวที 8 ม."}});
 TYPES.hall='ห้องประชุมใหญ่';DIM.hall=[18,20,6.5];TYPES.conf='ห้องประชุม';DIM.conf=[15,10,3.2];
 /* SRB Grand Hall: the Blender model (nongc-ui/workspace/srbpoly3d/grandhall/build_grandhall.py → models/grandhall.glb)
    replaces the hand-built room once it has loaded; the procedural room below stays as the instant preview / offline fallback.
@@ -653,7 +664,7 @@ BUILD.hall=function(g,W,D,H,rm){
   const pre=new T.Group();g.add(pre);BUILD.hallProc(pre,W,D,H,rm);
   g.userData.camPos=[0,0.76+1.6,0.15];
   if(!T.GLTFLoader)return;
-  mkGL().load('models/grandhall.glb?v=20261207s',gl=>{
+  mkGL().load('models/grandhall.glb?v=20261212b',gl=>{
     if(Room.scene!==g.parent)return;                       // user already left / moved to another room
     const toS=c=>c.clone().convertLinearToSRGB();
     gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
@@ -662,7 +673,10 @@ BUILD.hall=function(g,W,D,H,rm){
         o.material=e?new T.MeshBasicMaterial({color:toS(m.emissive)}):new T.MeshLambertMaterial({color:toS(m.color),side:T.DoubleSide});}
       m.dispose();});
     pre.visible=false;g.add(gl.scene);
-  },undefined,e=>console.warn('grandhall.glb?v=20261207s',e));
+    loadGL('models/flowers.glb?v=20261212a').then(fg=>{if(Room.scene!==g.parent)return;const rows=[],K=['F1','F3','F5','F2','F6','F4','F7','F8'];
+      for(let i=0;i<19;i++)for(let j=0;j<2;j++){const h=.36+.1*((i*3+j)%3);rows.push([-4.5+i*.5+j*.25,.75,-6.48-j*.36,(i*2.4+j)%6.28,h,h,K[(i+j*3)%8]]);}
+      const grp=new T.Group();instPack(fg,rows,K,grp);g.add(grp);}).catch(e=>console.warn('flowers',e));
+  },undefined,e=>console.warn('grandhall.glb?v=20261212a',e));
 };
 BUILD.hallProc=function(g,W,D,H,rm){   // SRB Grand Hall — seating plan poster (2026-12-04): rows A–J, seats 1–6 | centre aisle | 7–12
   shell(g,W,D,H,{floor:'#4b4e54',line:'#44474d',wall:0xead8b6,ceil:0xf1ece3,tile:0.5,skirt:0x2a2a2a,lights:false});
@@ -1133,7 +1147,7 @@ function flyToBuilding(b){const lo=b.rs?LV2*1.03:LV1*1.08;const zT=Math.max(b.is
 function enterRoom(rm){if(!rm.type){toast('พื้นที่นี้ยังไม่มีภาพภายใน');return;}if(rm.b.floor!==rm.floor)setFloor(rm.b,rm.floor);flyTo(rm.cx,rm.cy,WARP,900,()=>warp(rm,vw/2,vh/2));}
 const SPOT_RM={};
 [['dome','dome','สนามกีฬาในโดม','ลานโดมอเนกประสงค์ · ระหว่างอาคาร 1–2'],['banquet','banquet','ลานโต๊ะจีน','ลานจัดเลี้ยง · ข้าง 7-Eleven']].forEach(([pid,type,name,eye])=>{
-  const p=PO.find(x=>x.id===pid);if(!p)return;const rm={id:'spot-'+pid,type,code:'',name,eye,cap:type==='banquet'?400:0,floor:1,cx:p.cx,cy:p.cy,b:{label:p.name,floor:1,nF:1,rooms:[]},poi:p};
+  const p=PO.find(x=>x.id===pid);if(!p)return;const rm={id:'spot-'+pid,type,code:'',name,eye,cap:type==='banquet'?480:0,floor:1,cx:p.cx,cy:p.cy,b:{label:p.name,floor:1,nF:1,rooms:[]},poi:p};
   rm.b.rooms.push(rm);p.spotRm=rm;SPOT_RM[pid]=rm;});
 const spotNear=c=>{for(const k in SPOT_RM){const r=SPOT_RM[k];if(Math.hypot(c.x-r.cx,c.y-r.cy)<7)return r;}return null;};
 function maybeWarp(){if(zoom<WARP-0.01||Room.on)return;const rm=focusB?roomAt(center()):spotNear(center());if(rm&&rm.type)warp(rm,vw/2,vh/2);}
@@ -1372,7 +1386,7 @@ fromHash();
   const holder=new T.Group();holder.scale.setScalar(sc);holder.rotation.y=-phi;const o=fit({x:0,z:0});holder.position.set(o.x,0,o.y);
   const LD=document.getElementById('loader'),lf=document.getElementById('lfill'),lt=document.getElementById('ltext');
   const ldDone=()=>{if(LD){LD.classList.add('done');setTimeout(()=>LD.remove(),600);}};setTimeout(ldDone,25000);
-  mkGL().load('models/srbpoly_campus.glb?v=20261207s',g=>{ldDone();
+  mkGL().load('models/srbpoly_campus.glb?v=20261212d',g=>{ldDone();
     g.scene.traverse(m=>{if(!m.isMesh)return;const mt=m.material;
       m.material=new T.MeshLambertMaterial({color:mt.color.clone().convertLinearToSRGB(),side:T.DoubleSide,map:mt.map||null});
       if(mt.map)mt.map.encoding=T.LinearEncoding;

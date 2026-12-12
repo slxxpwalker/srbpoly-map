@@ -32,18 +32,18 @@ const T=THREE,$=s=>document.querySelector(s);
 const S=0.2044,TH=11.96*Math.PI/180;
 const g=(a,b,z)=>{const lx=(a-90)*S,ly=-(b-250)*S,bx=lx*Math.cos(-TH)-ly*Math.sin(-TH),by=lx*Math.sin(-TH)+ly*Math.cos(-TH);return [bx,z,-by];};
 const SPACES=[
- {id:'grandhall',name:'SRB Grand Hall',glb:'models/grandhall.glb?v=20261207s',
+ {id:'grandhall',name:'SRB Grand Hall',glb:'models/grandhall.glb?v=20261212a',
   info:'ห้องประชุมใหญ่ อาคาร 3 ชั้น 4 · 120 ที่นั่ง (A1–J12) · เวที + จอ',
   view:{cam:[0,17,15],tgt:[0,1,-1]},eye:{cam:[0,2.36,0.15],tgt:[0,2.2,-6]},cut:/^GH_(ceil|downlight|ac|acgrill|ring|leg)$/},
- {id:'banquet',name:'ลานโต๊ะจีน',glb:'models/srbpoly_campus.glb?v=20261207s',
+ {id:'banquet',name:'ลานโต๊ะจีน',glb:'models/srbpoly_campus.glb?v=20261212d',
   info:'ลานจัดเลี้ยงข้าง 7-Eleven · โต๊ะจีน 40 โต๊ะ (400 ที่) · เวที 8 ม. หันหลังให้ 7-Eleven',
-  view:{cam:g(760,-610,16),tgt:g(860,-560,0.5)},eye:{cam:g(788.79,-593.41,1.6),tgt:g(925.19,-528.24,2.5)}},
- {id:'adminhall',name:'ลานกิจกรรม อาคาร 3',glb:'models/srbpoly_campus.glb?v=20261207s',
+  view:{cam:g(760,-610,16),tgt:g(860,-560,0.5)},eye:{cam:g(722.2,-625.3,2.3),tgt:g(925.19,-528.24,2.5)}},
+ {id:'adminhall',name:'ลานกิจกรรม อาคาร 3',glb:'models/srbpoly_campus.glb?v=20261212d',
   info:'ใต้ถุนโล่ง อาคารอเนกประสงค์ 3 · พื้นกระเบื้องขาวคาดดำ · เวทีเตี้ย จอ กรอบรูปทอง · ฝั่งตะวันออกเป็นทางเข้าอาคาร',
-  view:{cam:g(300,250,14),tgt:g(350,130,1.5)},eye:{cam:g(352.25,188.66,2.5),tgt:g(347.36,65.11,2.4)}},
- {id:'dome',name:'สนามกีฬาในโดม',glb:'models/srbpoly_campus.glb?v=20261207s',
+  view:{cam:g(300,250,14),tgt:g(350,130,1.5)},eye:{cam:g(347.36,188.66,2.5),tgt:g(347.36,65.11,2.4)}},
+ {id:'dome',name:'สนามกีฬาในโดม',glb:'models/srbpoly_campus.glb?v=20261212d',
   info:'ลานโดมระหว่างอาคาร 1 กับอาคาร 2 · สนามฟุตซอลกลาง สนามบาสสองฝั่ง · ระเบียงทางเดินรอบลาน',
-  view:{cam:g(25,160,6),tgt:g(114,137,2)},eye:{cam:g(114,137,1.7),tgt:g(20,137,2.5)}}
+  view:{cam:g(25,160,6),tgt:g(114,137,2)},eye:{cam:g(112,172,1.7),tgt:g(112,86,3.2)}}
 ];
 const cv=$('#cv'),ren=new T.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true});
 ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.0;
