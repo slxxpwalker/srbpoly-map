@@ -280,7 +280,7 @@ const BUILDINGS=[
  {n:7,name:'อาคาร 2',sty:'red',nF:3,units:['แผนกวิชาเทคนิคอุตสาหกรรม','ชมรมวิชาชีพ'],px:[[749.7,215.6],[1033.4,275.7],[1014.7,363.7],[958.0,351.7],[959.2,345.8],[732.3,297.8]],rs:{floors:A2}},
  {n:8,name:'',sty:'brick',nF:2,px:[[492.2,335.8],[672.2,374.0],[659.7,432.7],[479.7,394.5]]},
  {n:9,name:'',sty:'brick',nF:2,px:[[479.3,396.5],[659.3,434.6],[646.9,493.3],[466.9,455.2]]},
- {n:11,name:'อาคาร 1',sty:'blue',nF:3,units:['ศูนย์การเรียนรู้คณิตศาสตร์','ศูนย์ประสานงาน','ชมรมวิชาชีพ'],px:[[710.1,402.4],[993.8,462.5],[976.4,544.7],[692.7,484.6]],rs:{floors:A1}},
+ {n:11,name:'อาคาร 1',sty:'blue',nF:3,units:['ศูนย์การเรียนรู้คณิตศาสตร์','ศูนย์ประสานงาน','ชมรมวิชาชีพ'],px:[[713.2,387.8],[996.9,447.9],[979.5,530.0],[695.8,469.9]],rs:{floors:A1}},
  {n:12,name:'อาคาร 3',sty:'new',nF:5,h:18,base:0.45,custom:true,px:[[1069.9,290.0],[1240.4,326.1],[1201.1,511.6],[1030.6,475.4]],
    units:['ห้องผู้อำนวยการ','งานทะเบียน','งานบัญชี · การเงิน','งานปกครอง','ศูนย์บ่มเพาะ','SRB Grand Hall','Digital Business Technology','Accounting Department','Business Management'],
    rs:{floors:A3}},
@@ -292,7 +292,7 @@ const BUILDINGS=[
    px:[[897.5,584.2],[1036.4,613.6],[1032.3,633.2],[1085.1,644.4],[1060.6,759.8],[1007.8,748.6],[1004.5,764.3],[865.6,734.9]],
    rs:{cols:3,rows:2,floors:[[['','ศูนย์การเรียนรู้พระเครื่องไทย','meeting',20,2,{c:0,r:0,real:1}],['','โรงฝึกงาน','workshop',30,3,{c:0,r:1,real:1}]]]}},
  {n:18,name:'',hint:'อาคารหลังคาแดง ริมสระ',sty:'shed',nF:1,px:[[537.5,507.9],[681.3,538.4],[674.9,568.7],[531.1,538.3]]},
- {n:17,name:'โรงอาหาร',sty:'shed',nF:1,h:4.2,units:['ร้านค้าสวัสดิการ'],px:[[681.1,640.6],[843.5,675.0],[832.3,727.8],[669.9,693.4]]},
+ {n:17,name:'โรงอาหาร',sty:'shed',nF:1,h:4.2,units:['ร้านค้าสวัสดิการ'],px:[[661.5,636.4],[843.5,675.0],[832.3,727.8],[650.4,689.3]]},
 ];
 /* places that are not buildings (pixel position on the same screenshot) */
 const POIS=[
@@ -300,7 +300,7 @@ const POIS=[
  {id:'dome',name:'ลานโดมอเนกประสงค์',px:[865.6,367.9]},
  {id:'flag',name:'เสาธง · สนามหญ้า',px:[1092.8,549.9]},
  {id:'shrine',name:'ศาลพระ',px:[1010,628]},
- {id:'sala',name:'ศาลาริมน้ำ',px:[696.8,610.2]},
+ {id:'sala',name:'ศาลาริมน้ำ',px:[665.4,603.6]},
  {id:'coop',name:'ร้านค้าสวัสดิการ',px:[756.7,684.2]},
  {id:'carcare',name:'SRB Car Care',px:[1121.8,693.1]},
  {id:'adminhall',name:'ลานกิจกรรม อาคาร 3',px:[1091.4,424.5]},
@@ -651,11 +651,11 @@ function glbRoom(g,url,eye,look,o={}){
 const CS=0.2044,CTH=11.96*Math.PI/180;   // campus GLB: Blender local px (a,b) + height → glTF (same transform as build_campus.py)
 const cg=(a,b,z)=>{const lx=(a-90)*CS,ly=-(b-250)*CS,bx=lx*Math.cos(-CTH)-ly*Math.sin(-CTH),by=lx*Math.sin(-CTH)+ly*Math.cos(-CTH);return [bx,z,-by];};
 TYPES.adminhall='ลานกิจกรรม · โถงชั้นล่าง';DIM.adminhall=[24,22,4.2];
-BUILD.adminhall=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261212d',cg(347.36,188.66,2.5),cg(347.36,65.11,2.4),{sky:1,ud:{near:0.15,far:1500,size:'พิธีวันครู · เก้าอี้ VIP สีทอง · เก้าอี้ไม้ขาว · พรมแดง'}});   /* same campus model as the map (build_campus.py HALL_EYE) */
+BUILD.adminhall=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261227a',cg(347.36,188.66,2.5),cg(347.36,65.11,2.4),{sky:1,ud:{near:0.15,far:1500,size:'พิธีวันครู · เก้าอี้ VIP สีทอง · เก้าอี้ไม้ขาว · พรมแดง'}});   /* same campus model as the map (build_campus.py HALL_EYE) */
 TYPES.dome='สนามกีฬาในร่ม';DIM.dome=[40,30,10];
-BUILD.dome=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261212d',cg(112,172,1.7),cg(112,86,3.2),{sky:1,ud:{near:0.15,far:1500,size:'งานกีฬา · เวทีหน้าอาคาร 2 · ฟุตซอลกลาง บาสสองฝั่ง'}});
+BUILD.dome=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261227a',cg(112,172,1.7),cg(112,86,3.2),{sky:1,ud:{near:0.15,far:1500,size:'งานกีฬา · เวทีหน้าอาคาร 2 · ฟุตซอลกลาง บาสสองฝั่ง'}});
 TYPES.banquet='ลานจัดเลี้ยงกลางแจ้ง';DIM.banquet=[60,40,0];
-BUILD.banquet=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261212d',cg(722.2,-625.3,2.3),cg(925.19,-528.24,2.5),{sky:1,ud:{near:0.15,far:1500,size:"งาน Teacher's Night Out · โต๊ะจีน 48 โต๊ะ + โต๊ะยาว VIP · ฟลอร์เต้นรำ · เวที 8 ม."}});
+BUILD.banquet=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261227a',cg(722.2,-625.3,2.3),cg(925.19,-528.24,2.5),{sky:1,ud:{near:0.15,far:1500,size:"งาน Teacher's Night Out · โต๊ะจีน 48 โต๊ะ + โต๊ะยาว VIP · ฟลอร์เต้นรำ · เวที 8 ม."}});
 TYPES.hall='ห้องประชุมใหญ่';DIM.hall=[18,20,6.5];TYPES.conf='ห้องประชุม';DIM.conf=[15,10,3.2];
 /* SRB Grand Hall: the Blender model (nongc-ui/workspace/srbpoly3d/grandhall/build_grandhall.py → models/grandhall.glb)
    replaces the hand-built room once it has loaded; the procedural room below stays as the instant preview / offline fallback.
@@ -1386,7 +1386,7 @@ fromHash();
   const holder=new T.Group();holder.scale.setScalar(sc);holder.rotation.y=-phi;const o=fit({x:0,z:0});holder.position.set(o.x,0,o.y);
   const LD=document.getElementById('loader'),lf=document.getElementById('lfill'),lt=document.getElementById('ltext');
   const ldDone=()=>{if(LD){LD.classList.add('done');setTimeout(()=>LD.remove(),600);}};setTimeout(ldDone,25000);
-  mkGL().load('models/srbpoly_campus.glb?v=20261212d',g=>{ldDone();
+  mkGL().load('models/srbpoly_campus.glb?v=20261227a',g=>{ldDone();
     g.scene.traverse(m=>{if(!m.isMesh)return;const mt=m.material;
       m.material=new T.MeshLambertMaterial({color:mt.color.clone().convertLinearToSRGB(),side:T.DoubleSide,map:mt.map||null});
       if(mt.map)mt.map.encoding=T.LinearEncoding;
