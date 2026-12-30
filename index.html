@@ -307,6 +307,7 @@ const POIS=[
  {id:'banquet',name:'ลานโต๊ะจีน · 48 โต๊ะ',px:[1725.9,-155.8]},
  {id:'stage',name:'เวทีการแสดง (8 ม.)',px:[1794.6,-103.0]},
  {id:'seven',name:'7-Eleven สาขา the yard saraburi',px:[1904.7,-13.2]},
+ {id:'roadsign',name:'ป้ายวิทยาลัย · ปากทางเข้า',px:[1661.6,-390.3]},
 ];
 /* photo/plan-entrance.png (พี่เม่น's plan, same frame as photo/plan-entrance-satellite.png) → map pixels.
    Plan coordinates are measured on the image scaled to 2000 px wide; fitted on the อาคาร 3 corner and the pond. */
@@ -606,7 +607,8 @@ const GLBC={};
    rows [x,y,z,rotY,scaleXZ,scaleY,kind] in the campus glTF frame. One InstancedMesh per tree part = a few draw calls. */
 /* instanced props: trees (Igor_K., CC BY 4.0) and the hall's audience chairs — one GLB with the source meshes + a JSON of
    rows [x,y,z,rotY,scaleXZ,scaleY,kind] in the campus glTF frame each; one InstancedMesh per mesh part = a few draw calls */
-const PROPS=[{glb:'models/trees.glb?v=20261207c',json:'models/trees.json?v=20261207g',kinds:['TreeA','TreeB']},
+const PROPS=[{glb:'models/trees.glb?v=20261207c',json:'models/trees.json?v=20261230b',kinds:['TreeA','TreeB']},
+             {glb:'models/vehicles.glb?v=20261230b',json:'models/vehicles.json?v=20261230b',kinds:['V_1_Cube', 'V_Plane', 'V_moto_0', 'V_moto_1', 'V_moto_2', 'V_moto_3', 'V_moto_4', 'V_moto_5', 'V_moto_6', 'V_moto_7', 'V_moto_8', 'V_veh_canopy_green', 'V_veh_hatch_red', 'V_veh_hatch_white', 'V_veh_pickup_bronze', 'V_veh_pickup_green', 'V_veh_pickup_silver', 'V_veh_sedan_bronze', 'V_veh_sedan_grey', 'V_veh_sedan_silver', 'V_veh_sedan_white', 'V_veh_suv_dark', 'V_veh_suv_white', 'V_veh_van_white']},
              {glb:'models/chair.glb?v=20261210a',json:'models/chairs.json?v=20261210a',kinds:['Chair']},
              {glb:'models/banquet.glb?v=20261212a',json:'models/banquet.json?v=20261212a',kinds:['BanquetTable','Buffet']},
              {glb:'models/flowers.glb?v=20261212a',json:'models/flowers.json?v=20261212a',kinds:['F1','F2','F3','F4','F5','F6','F7','F8']}];
@@ -623,7 +625,7 @@ function instPack(gl,rows,kinds,grp){const o=new T.Object3D();
       src.updateMatrixWorld(true);
       src.traverse(m=>{if(!m.isMesh)return;const mt=m.material,leaf=!!(mt.alphaTest||mt.transparent||/leaf/i.test(mt.name));
         if(mt.map)mt.map.encoding=T.LinearEncoding;
-        const mat=new T.MeshLambertMaterial({map:mt.map||null,color:mt.color.clone().convertLinearToSRGB().multiplyScalar(leaf?1.3:1.1),side:T.DoubleSide,alphaTest:leaf?0.5:0,transparent:false});
+        const mat=new T.MeshLambertMaterial({map:mt.map||null,vertexColors:!!m.geometry.attributes.color,color:mt.color.clone().convertLinearToSRGB().multiplyScalar(leaf?1.3:1.1),side:T.DoubleSide,alphaTest:leaf?0.5:0,transparent:false});
         const im=new T.InstancedMesh(m.geometry,mat,list.length);
         list.forEach((r,i)=>{o.position.set(r[0],r[1],r[2]);o.rotation.set(0,r[3],0);o.scale.set(r[4],r[5],r[4]);o.updateMatrix();im.setMatrixAt(i,o.matrix.clone().multiply(m.matrixWorld));});
         im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;grp.add(im);});});}
@@ -642,7 +644,7 @@ function glbRoom(g,url,eye,look,o={}){
       sc.traverse(m=>{if(!m.isMesh)return;const a=m.material;
         if(a.map){a.map.encoding=T.LinearEncoding;m.material=new T.MeshBasicMaterial({map:a.map,side:T.DoubleSide});}
         else{const e=a.emissive&&(a.emissive.r+a.emissive.g+a.emissive.b)>0.01;
-          m.material=e?new T.MeshBasicMaterial({color:toS(a.emissive)}):new T.MeshLambertMaterial({color:toS(a.color),side:T.DoubleSide});}
+          m.material=e?new T.MeshBasicMaterial({color:toS(a.emissive)}):new T.MeshLambertMaterial({color:toS(a.color),vertexColors:!!m.geometry.attributes.color,side:T.DoubleSide});}
         a.dispose();});
       sc.userData.keep=true;GLBC[url].scene=sc;if(/srbpoly_campus/.test(url))addTrees(sc);}
     hideToast();add(sc);
@@ -651,11 +653,15 @@ function glbRoom(g,url,eye,look,o={}){
 const CS=0.2044,CTH=11.96*Math.PI/180;   // campus GLB: Blender local px (a,b) + height → glTF (same transform as build_campus.py)
 const cg=(a,b,z)=>{const lx=(a-90)*CS,ly=-(b-250)*CS,bx=lx*Math.cos(-CTH)-ly*Math.sin(-CTH),by=lx*Math.sin(-CTH)+ly*Math.cos(-CTH);return [bx,z,-by];};
 TYPES.adminhall='ลานกิจกรรม · โถงชั้นล่าง';DIM.adminhall=[24,22,4.2];
-BUILD.adminhall=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261227a',cg(347.36,188.66,2.5),cg(347.36,65.11,2.4),{sky:1,ud:{near:0.15,far:1500,size:'พิธีวันครู · เก้าอี้ VIP สีทอง · เก้าอี้ไม้ขาว · พรมแดง'}});   /* same campus model as the map (build_campus.py HALL_EYE) */
+BUILD.adminhall=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261230b',cg(347.36,188.66,2.5),cg(347.36,65.11,2.4),{sky:1,ud:{near:0.15,far:1500,size:'พิธีวันครู · เก้าอี้ VIP สีทอง · เก้าอี้ไม้ขาว · พรมแดง'}});   /* same campus model as the map (build_campus.py HALL_EYE) */
 TYPES.dome='สนามกีฬาในร่ม';DIM.dome=[40,30,10];
-BUILD.dome=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261227a',cg(112,172,1.7),cg(112,86,3.2),{sky:1,ud:{near:0.15,far:1500,size:'งานกีฬา · เวทีหน้าอาคาร 2 · ฟุตซอลกลาง บาสสองฝั่ง'}});
+BUILD.dome=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261230b',cg(112,172,1.7),cg(112,86,3.2),{sky:1,ud:{near:0.15,far:1500,size:'งานกีฬา · เวทีหน้าอาคาร 2 · ฟุตซอลกลาง บาสสองฝั่ง'}});
 TYPES.banquet='ลานจัดเลี้ยงกลางแจ้ง';DIM.banquet=[60,40,0];
-BUILD.banquet=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261227a',cg(722.2,-625.3,2.3),cg(925.19,-528.24,2.5),{sky:1,ud:{near:0.15,far:1500,size:"งาน Teacher's Night Out · โต๊ะจีน 48 โต๊ะ + โต๊ะยาว VIP · ฟลอร์เต้นรำ · เวที 8 ม."}});
+BUILD.banquet=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261230b',cg(722.2,-625.3,2.3),cg(925.19,-528.24,2.5),{sky:1,ud:{near:0.15,far:1500,size:"งาน Teacher's Night Out · โต๊ะจีน 48 โต๊ะ + โต๊ะยาว VIP · ฟลอร์เต้นรำ · เวที 8 ม."}});
+TYPES.roadsign='ปากทางเข้า';DIM.roadsign=[12,10,0];
+BUILD.roadsign=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261230b',[179.0,1.7,-188.4],[172.8,2.1,-178.95],{sky:1,ud:{near:0.15,far:1500,size:'ป้ายก่ออิฐริมทางเลี่ยงเมือง'}});
+TYPES.seven='ร้านสะดวกซื้อ';DIM.seven=[20,15,4.7];
+BUILD.seven=(g)=>glbRoom(g,'models/srbpoly_campus.glb?v=20261230b',[243.5,1.7,-116.5],[224.5,3.4,-109.0],{sky:1,ud:{near:0.15,far:1500,size:'ด้านหน้าร้าน'}});
 TYPES.hall='ห้องประชุมใหญ่';DIM.hall=[18,20,6.5];TYPES.conf='ห้องประชุม';DIM.conf=[15,10,3.2];
 /* SRB Grand Hall: the Blender model (nongc-ui/workspace/srbpoly3d/grandhall/build_grandhall.py → models/grandhall.glb)
    replaces the hand-built room once it has loaded; the procedural room below stays as the instant preview / offline fallback.
@@ -1146,7 +1152,7 @@ function zoomFor(w,h){return Math.min(2*dFit*TAN*cam.aspect/(w*1.7+8),2*dFit*TAN
 function flyToBuilding(b){const lo=b.rs?LV2*1.03:LV1*1.08;const zT=Math.max(b.isPoi?3:lo,Math.min(9,zoomFor(b.bb.w,b.bb.h)));flyTo(b.cx,b.cy+(b.isPoi?0:b.bb.h*0.12),zT,800);}
 function enterRoom(rm){if(!rm.type){toast('พื้นที่นี้ยังไม่มีภาพภายใน');return;}if(rm.b.floor!==rm.floor)setFloor(rm.b,rm.floor);flyTo(rm.cx,rm.cy,WARP,900,()=>warp(rm,vw/2,vh/2));}
 const SPOT_RM={};
-[['dome','dome','สนามกีฬาในโดม','ลานโดมอเนกประสงค์ · ระหว่างอาคาร 1–2'],['banquet','banquet','ลานโต๊ะจีน','ลานจัดเลี้ยง · ข้าง 7-Eleven']].forEach(([pid,type,name,eye])=>{
+[['dome','dome','สนามกีฬาในโดม','ลานโดมอเนกประสงค์ · ระหว่างอาคาร 1–2'],['banquet','banquet','ลานโต๊ะจีน','ลานจัดเลี้ยง · ข้าง 7-Eleven'],['roadsign','roadsign','ป้ายวิทยาลัย','ปากทางเข้า · ริมทางเลี่ยงเมือง'],['seven','seven','7-Eleven','สาขา the yard saraburi']].forEach(([pid,type,name,eye])=>{
   const p=PO.find(x=>x.id===pid);if(!p)return;const rm={id:'spot-'+pid,type,code:'',name,eye,cap:type==='banquet'?480:0,floor:1,cx:p.cx,cy:p.cy,b:{label:p.name,floor:1,nF:1,rooms:[]},poi:p};
   rm.b.rooms.push(rm);p.spotRm=rm;SPOT_RM[pid]=rm;});
 const spotNear=c=>{for(const k in SPOT_RM){const r=SPOT_RM[k];if(Math.hypot(c.x-r.cx,c.y-r.cy)<7)return r;}return null;};
@@ -1227,7 +1233,7 @@ function select(b,fly){
   if(b){b.lab.el.classList.add('sel');
     const ringPts=b.isPoi?Array.from({length:24},(_,i)=>({x:b.cx+Math.cos(i/24*Math.PI*2)*3.2,y:b.cy+Math.sin(i/24*Math.PI*2)*3.2})):b.pts;
     selG.add(new T.Mesh(ribbon(ringPts,b.isPoi?0.7:1.1,0.13,true),accMat));
-    $('#acts').innerHTML=`<button class="pri" data-a="nav">นำทางมาที่นี่</button>${b.spotRm?'<button data-a="enter">เข้าไปดูข้างใน</button>':''}${b.rs?'<button data-a="rooms">ดูผังห้อง</button>':''}${b.isPoi?'':`<button data-a="link">คัดลอกลิงก์ #${b.id}</button>`}<button class="x" data-a="clear" aria-label="ปิด">✕</button>`;
+    $('#acts').innerHTML=`<button class="pri" data-a="nav">นำทางมาที่นี่</button>${b.spotRm?`<button data-a="enter">${b.id==='roadsign'||b.id==='seven'?'ยืนดูด้านหน้า':'เข้าไปดูข้างใน'}</button>`:''}${b.rs?'<button data-a="rooms">ดูผังห้อง</button>':''}${b.isPoi?'':`<button data-a="link">คัดลอกลิงก์ #${b.id}</button>`}<button class="x" data-a="clear" aria-label="ปิด">✕</button>`;
     if(me)route();else clearRoute();
     if(fly)flyToBuilding(b);}
   else clearRoute();
@@ -1386,9 +1392,9 @@ fromHash();
   const holder=new T.Group();holder.scale.setScalar(sc);holder.rotation.y=-phi;const o=fit({x:0,z:0});holder.position.set(o.x,0,o.y);
   const LD=document.getElementById('loader'),lf=document.getElementById('lfill'),lt=document.getElementById('ltext');
   const ldDone=()=>{if(LD){LD.classList.add('done');setTimeout(()=>LD.remove(),600);}};setTimeout(ldDone,25000);
-  mkGL().load('models/srbpoly_campus.glb?v=20261227a',g=>{ldDone();
+  mkGL().load('models/srbpoly_campus.glb?v=20261230b',g=>{ldDone();
     g.scene.traverse(m=>{if(!m.isMesh)return;const mt=m.material;
-      m.material=new T.MeshLambertMaterial({color:mt.color.clone().convertLinearToSRGB(),side:T.DoubleSide,map:mt.map||null});
+      m.material=new T.MeshLambertMaterial({color:mt.color.clone().convertLinearToSRGB(),vertexColors:!!m.geometry.attributes.color,side:T.DoubleSide,map:mt.map||null});
       if(mt.map)mt.map.encoding=T.LinearEncoding;
       m.castShadow=/^bld_/.test((m.parent&&m.parent.name)||'')||/^bld_/.test(m.name||'');m.receiveShadow=true;mt.dispose();});
     G_.byB={};g.scene.traverse(m=>{if(!m.isMesh)return;const nm=((m.parent&&m.parent.name)||'')+' '+(m.name||'');const mm=/bld_B(\d\d)_/.exec(nm);if(mm)(G_.byB[+mm[1]]=G_.byB[+mm[1]]||[]).push(m);});G_.hid=null;
